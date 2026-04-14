@@ -26,7 +26,9 @@
 
 #include <nvrhi/common/misc.h>
 
-#if defined(NVRHI_SHARED_LIBRARY_BUILD)
+#define VULKAN_USE_DYNAMIC_LIBRARY 1
+
+#if VULKAN_USE_DYNAMIC_LIBRARY
 // Define the Vulkan dynamic dispatcher - this needs to occur in exactly one cpp file in the program.
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 #endif
@@ -35,7 +37,7 @@ namespace nvrhi::vulkan
 {
     DeviceHandle createDevice(const DeviceDesc& desc)
     {
-#if defined(NVRHI_SHARED_LIBRARY_BUILD)
+#if VULKAN_USE_DYNAMIC_LIBRARY
 #if VK_HEADER_VERSION >= 301
         vk::detail::DynamicLoader dl(desc.vulkanLibraryName);
 #else
