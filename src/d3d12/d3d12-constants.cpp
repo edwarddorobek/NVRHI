@@ -276,6 +276,14 @@ namespace nvrhi::d3d12
         return result;
     }
 
+#if NVRHI_D3D12_WITH_COOP_VECTOR_COMMON
+    #define NVRHI_D3D12_BARRIER_SYNC_CONVERT_MATRIX D3D12_BARRIER_SYNC_CONVERT_LINEAR_ALGEBRA_MATRIX
+#else
+    // Retail SDK headers have no matrix conversion sync scope. Nothing can record a
+    // conversion without the preview SDK, so the entries only keep the table in bit order.
+    #define NVRHI_D3D12_BARRIER_SYNC_CONVERT_MATRIX D3D12_BARRIER_SYNC_COMPUTE_SHADING
+#endif
+
     static const EnhancedResourceStateMapping g_ResourceStateMap[] =
     {
         { ResourceStates::Common,
@@ -375,11 +383,11 @@ namespace nvrhi::d3d12
             D3D12_BARRIER_ACCESS_SHADER_RESOURCE,
             D3D12_BARRIER_LAYOUT_SHADER_RESOURCE },
         { ResourceStates::ConvertCoopVecMatrixInput,
-            D3D12_BARRIER_SYNC_CONVERT_LINEAR_ALGEBRA_MATRIX,
+            NVRHI_D3D12_BARRIER_SYNC_CONVERT_MATRIX,
             D3D12_BARRIER_ACCESS_SHADER_RESOURCE,
             D3D12_BARRIER_LAYOUT_SHADER_RESOURCE },
         { ResourceStates::ConvertCoopVecMatrixOutput,
-            D3D12_BARRIER_SYNC_CONVERT_LINEAR_ALGEBRA_MATRIX,
+            NVRHI_D3D12_BARRIER_SYNC_CONVERT_MATRIX,
             D3D12_BARRIER_ACCESS_UNORDERED_ACCESS,
             D3D12_BARRIER_LAYOUT_UNORDERED_ACCESS },
     };
